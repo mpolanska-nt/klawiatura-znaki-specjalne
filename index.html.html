@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mistrz Klawiatury (Interpunkcja i Znaki Specjalne)</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --error: #dc2626;
+      --error-bg: #fee2e2;
+      --warn: #d97706;
+      --warn-bg: #fef3c7;
+      --border: #cbd5e1;
+      --key-bg: #f8fafc;
+      --key-border: #94a3b8;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 960px;
+      background: var(--card);
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      padding: 28px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 16px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.55rem;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    header p {
+      margin: 4px 0 0 0;
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+
+    .status-bar {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      background: #e2e8f0;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .lives {
+      font-size: 1.35rem;
+      letter-spacing: 3px;
+      background: #fff1f2;
+      border: 1px solid #fecdd3;
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+
+    .progress-wrap {
+      width: 100%;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      transition: width 0.3s ease;
+    }
+
+    .task-box {
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .task-label {
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .target-text {
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 2rem;
+      font-weight: 700;
+      background: #ffffff;
+      border: 2px dashed #94a3b8;
+      border-radius: 12px;
+      padding: 16px 20px;
+      display: inline-block;
+      max-width: 100%;
+      word-break: break-word;
+      user-select: none;
+      letter-spacing: 0.03em;
+      color: #0f172a;
+    }
+
+    .target-text .char-err {
+      background: #fecaca;
+      color: #b91c1c;
+      border-bottom: 3px solid #dc2626;
+      border-radius: 4px;
+      padding: 0 2px;
+    }
+
+    .target-text .char-ok {
+      color: #15803d;
+    }
+
+    .input-row {
+      margin-top: 20px;
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      max-width: 640px;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 1.5rem;
+      padding: 14px 18px;
+      border: 2px solid #94a3b8;
+      border-radius: 12px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15);
+    }
+
+    input[type="text"].input-error {
+      border-color: var(--error);
+      background: #fff5f5;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 1.05rem;
+      font-weight: 700;
+      padding: 14px 22px;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.05s, background 0.2s;
+    }
+
+    button:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #1e293b;
+    }
+    .btn-secondary:hover { background: #cbd5e1; }
+
+    .feedback {
+      border-radius: 14px;
+      padding: 16px 20px;
+      font-size: 1.05rem;
+      line-height: 1.5;
+      display: none;
+    }
+
+    .feedback.ok {
+      display: block;
+      background: var(--success-bg);
+      border: 2px solid #86efac;
+      color: #14532d;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .feedback.err {
+      display: block;
+      background: var(--error-bg);
+      border: 2px solid #fca5a5;
+      color: #7f1d1d;
+    }
+
+    .hint-box {
+      margin-top: 10px;
+      background: #ffffff;
+      border: 1px solid #fecaca;
+      border-radius: 10px;
+      padding: 12px 16px;
+      color: #1e293b;
+    }
+
+    .hint-box strong { color: #b91c1c; }
+
+    /* Klawiatura ekranowa */
+    .keyboard-wrapper {
+      display: none;
+      margin-top: 16px;
+      background: #e2e8f0;
+      padding: 14px;
+      border-radius: 14px;
+      overflow-x: auto;
+    }
+
+    .keyboard-wrapper.visible {
+      display: block;
+    }
+
+    .kb-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #475569;
+      margin-bottom: 10px;
+      text-align: center;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .keyboard {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 680px;
+      user-select: none;
+    }
+
+    .kb-row {
+      display: flex;
+      gap: 6px;
+      justify-content: center;
+    }
+
+    .key {
+      background: var(--key-bg);
+      border: 1px solid var(--key-border);
+      border-bottom-width: 3px;
+      border-radius: 7px;
+      min-width: 44px;
+      height: 46px;
+      padding: 4px 6px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #334155;
+      position: relative;
+    }
+
+    .key .top-char {
+      font-size: 0.78rem;
+      color: #64748b;
+      align-self: flex-start;
+      line-height: 1;
+    }
+
+    .key .main-char {
+      font-size: 0.95rem;
+      line-height: 1;
+    }
+
+    .key .alt-char {
+      font-size: 0.72rem;
+      color: #0284c7;
+      align-self: flex-end;
+      line-height: 1;
+    }
+
+    .key.wide-15 { min-width: 66px; }
+    .key.wide-18 { min-width: 80px; }
+    .key.wide-20 { min-width: 96px; }
+    .key.wide-25 { min-width: 118px; }
+    .key.space { min-width: 260px; }
+
+    .key.highlight-target {
+      background: #fef08a;
+      border-color: #ca8a04;
+      color: #713f12;
+      box-shadow: 0 0 0 3px rgba(234, 179, 8, 0.45);
+      transform: translateY(-1px);
+    }
+
+    .key.highlight-mod {
+      background: #bfdbfe;
+      border-color: #2563eb;
+      color: #1e3a8a;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.35);
+      transform: translateY(-1px);
+    }
+
+    .summary-box {
+      text-align: center;
+      padding: 24px;
+      background: #f8fafc;
+      border-radius: 16px;
+      border: 2px solid #cbd5e1;
+      display: none;
+    }
+
+    .summary-box.visible { display: block; }
+
+    .summary-box h2 {
+      margin-top: 0;
+      font-size: 1.7rem;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 14px;
+      margin: 20px 0;
+    }
+
+    .stat-card {
+      background: white;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .stat-card .num {
+      font-size: 1.7rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .mistakes-list {
+      margin: 16px auto;
+      max-width: 520px;
+      text-align: left;
+      background: white;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 14px 18px;
+    }
+
+    .char-pill {
+      display: inline-block;
+      font-family: 'Consolas', monospace;
+      font-weight: 700;
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+      border-radius: 6px;
+      padding: 2px 8px;
+      margin: 3px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div>
+        <h1>⌨️ Mistrz Klawiatury</h1>
+        <p>Trening interpunkcji i znaków specjalnych (20 zadań losowanych z 4 zbiorów)</p>
+      </div>
+      <div class="status-bar">
+        <div class="badge" id="progressLabel">Zadanie: 1 / 20</div>
+        <div class="lives" id="livesDisplay" title="Pozostałe szanse">❤️❤️❤️❤️❤️</div>
+      </div>
+    </header>
+
+    <div class="progress-wrap">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <main id="gameArea">
+      <div class="task-box">
+        <div class="task-label">Przepisz dokładnie poniższy tekst i naciśnij Enter</div>
+        <div class="target-text" id="targetDisplay"></div>
+
+        <div class="input-row">
+          <input
+            type="text"
+            id="userInput"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            spellcheck="false"
+            placeholder="Wpisz tekst tutaj i naciśnij Enter..."
+          />
+          <button class="btn-primary" id="checkBtn">Sprawdź (Enter)</button>
+        </div>
+      </div>
+
+      <div class="feedback" id="feedbackBox"></div>
+
+      <div class="keyboard-wrapper" id="keyboardWrapper">
+        <div class="kb-title">Podpowiedź klawiatury (Polska klawiatura programisty)</div>
+        <div class="keyboard" id="keyboard"></div>
+      </div>
+    </main>
+
+    <section class="summary-box" id="summaryBox">
+      <h2 id="summaryTitle">Podsumowanie rundy</h2>
+      <p id="summarySubtitle"></p>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="num" id="statCompleted">0 / 20</div>
+          <div>Ukończone zadania</div>
+        </div>
+        <div class="stat-card">
+          <div class="num" id="statFirstTry">0</div>
+          <div>Bezbłędnie za 1. razem</div>
+        </div>
+        <div class="stat-card">
+          <div class="num" id="statAccuracy">100%</div>
+          <div>Dokładność</div>
+        </div>
+      </div>
+
+      <div class="mistakes-list" id="mistakesSummary" style="display:none;">
+        <strong>Znaki wymagające jeszcze poćwiczenia:</strong>
+        <div id="mistakeCharsContainer" style="margin-top:8px;"></div>
+      </div>
+
+      <div style="margin-top: 22px; display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+        <button class="btn-primary" id="newRoundBtn">Nowa runda (20 nowych losowych zadań)</button>
+        <button class="btn-secondary" id="practiceMistakesBtn" style="display:none;">Poćwicz trudne zadania</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // 4 zbiory tekstów przygotowane przez nauczyciela
+    const SETS = {
+      set1: [
+        'Lubię psy, koty i króliki.',
+        'Wyjazd o 8.30 – zbiórka na boisku.',
+        'Biało-czerwony szalik leży na ławce.',
+        'Ułamki: 1/2, 3/4 oraz 2/5.',
+        'Klasa 4a – wygrana w konkursie!',
+        'Adres: ul. Szkolna 5/12, Poznań.',
+        'Pani pyta: – Kto gotowy?',
+        'Data: 25/11/2026, środa.',
+        'Jabłka – słodkie, czerwone i chrupiące.',
+        'Zjedliśmy 1/2 pizzy, a reszta została.',
+        'Bielsko-Biała to ładne miasto.',
+        'Strój na WF: koszulka i/lub spodenki.',
+        'Piszemy szybko, uważnie – bez błędów!',
+        'Numer w dzienniku: 15, klasa 4.',
+        'Ala, Ola i Jaś.',
+        '2026-11-25',
+        '01/09/2026',
+        '12/05/2025',
+        'Wiosna, lato, jesień, zima.',
+        'Mój adres to: ul. Szkolna 5/12, 00-001 Warszawa.',
+        'Hasło dnia: "słońce"',
+        'Komenda: "start"',
+        'Napis na drzwiach: "Wyjście"',
+        'Zasada gry: "nie dotykaj linii"',
+        'Tytuł rysunku: "Moja klasa"',
+        'Zadanie 1 (łatwe)',
+        'Klasa 4b (sala 12)',
+        'Wycieczka (do lasu)',
+        'Wynik meczu (3:2)',
+        'Uwaga (śliska podłoga)',
+        '(klasa 4b)',
+        'Książka "W pustyni i w puszczy"',
+        '(2 + 2)',
+        'Hasło "bezpieczny internet"',
+        '(poniedziałek)',
+        'Wiersz "Lokomotywa"',
+        '(zadanie domowe)',
+        'Film "Kraina lodu"',
+        '(nowy wpis)',
+        'Słowo "przyjaźń"',
+        '(numer 14)',
+        'Bajka "Czerwony Kapturek"',
+        '(ważne)',
+        'Znak "stop"',
+        '(sala 12)',
+        'Piosenka "Wlazł kotek"',
+        '(wersja robocza)',
+        'Napis "Wejście"',
+        '(projekt szkolny)',
+        'Hasło "szkoła"',
+        '(punkt 3)',
+        'Książka "Akademia pana Kleksa"',
+        '(poprawione)',
+        'Komenda "start"',
+        '(grupa A)',
+        'Tytuł "Tajemniczy ogród"',
+        '(notatka)',
+        'Hasło "klasa 4"',
+        '(koniec)',
+        'Słowo "odwaga"'
+      ],
+      set2: [
+        '#szkola',
+        '#klasa4',
+        '@uczen',
+        '@nauczyciel',
+        '2 + 2 = 4',
+        '5 + 3 = 8',
+        '100% energii',
+        '50% baterii',
+        'kot & pies',
+        'pisanie & czytanie',
+        'Kropki, myślniki, znaki zapytania i wykrzykniki w krótkich formach',
+        'Co to?',
+        'Gotowi? Start!',
+        '10... 9... 8...',
+        'Błąd #404!',
+        'Poziom 1 - start!',
+        'Stan: 100% - super!',
+        'Plik: "rysunek_1" (nowy)',
+        'kolor: czerwony; rozmiar: 12',
+        'czas: 60s; punkty: 100',
+        'szerokość: 100px; wysokość: 50px',
+        'gracz: Ania; poziom: 3',
+        'czcionka: Arial; styl: pogrubiony',
+        'Kowalski; Jan; 4b',
+        'poniedziałek; 8:00; matematyka',
+        'plik; zapisz; zamknij',
+        'Warszawa; 00-001; Polska',
+        'krzesło; 4 nogi; drewno',
+        'krok 1; obrót w lewo; skok',
+        'otwórz plik; wpisz tekst; zapisz',
+        'naciśnij start; czekaj 5s; koniec',
+        'wybierz kolor; kliknij myszką; gotowe',
+        'owoce: jabłko, banan; napoje: woda',
+        'klasa 4a: 20 osób; klasa 4b: 22 osoby',
+        'piórnik: długopis, gumka; plecak: książka',
+        'poniedziałek: WF; piątek: informatyka',
+        'dzisiaj: słońce; jutro: deszcz',
+        'w górę: +10; w dół: -5',
+        'pierwsza próba: błąd; druga próba: sukces',
+        'wersja stara: 1.0; wersja nowa: 2.0'
+      ],
+      set3: [
+        'uczen@szkola.pl',
+        '#klasa4',
+        '100%',
+        '5 * 4',
+        'Tom & Jerry',
+        '2 + 3 = 5',
+        'cena: 25$',
+        '#informatyka',
+        '50% rabatu',
+        'jan.kowalski@poczta.pl',
+        '8 * 2 = 16',
+        'koty & psy',
+        '#szkola',
+        '10 + 10 = 20',
+        '75% baterii',
+        'biuro@klub.pl',
+        '3 * 3 = 9',
+        '#projekt',
+        '15$ za bilet',
+        'nauka & zabawa',
+        '100 - 40 = 60',
+        'ola@domena.pl',
+        '#czytamy',
+        '20% zniżki',
+        '6 * 7 = 42',
+        'start & meta',
+        '12 + 8 = 20',
+        'kontakt@klasa4.pl',
+        '#sukces',
+        '90% poprawnie',
+        'kuba@szkola.pl',
+        '#wiedza',
+        '80%',
+        '4 * 5',
+        'pies & kot',
+        '6 + 4 = 10',
+        'koszt: 12$',
+        '#lekcja',
+        '30% zniżki',
+        'anna.nowak@poczta.pl',
+        '9 * 3 = 27',
+        'las & rzeka',
+        '#wycieczka',
+        '15 + 5 = 20',
+        '25% baterii',
+        'info@klub.pl',
+        '7 * 2 = 14',
+        '#zabawa',
+        '30$ za grę',
+        'sport & zdrowie',
+        '50 - 15 = 35',
+        'marek@domena.pl',
+        '#piszemy',
+        '10% rabatu',
+        '5 * 6 = 30',
+        'dzień & noc',
+        '20 + 30 = 50',
+        'sekretariat@szkola.pl',
+        '#rekord',
+        '95% poprawnie'
+      ],
+      set4: [
+        'Hej! Masz e-mail: jan@poczta.pl (pilne!).',
+        'Wynik: 50% + 50% = 100%!',
+        'Uwaga! Hasło "klasa4#" jest gotowe.',
+        'Spotkanie (sala 12): poniedziałek, 10:00.',
+        'Czy wiesz, że 5 * 5 = 25?',
+        'Kontakt: ola@szkola.pl; tel. 123-456.',
+        'Projekt "Eko-Szkoła" osiągnął 100% celu!',
+        'Lista: (1) zeszyt, (2) kredki, (3) klej.',
+        'Brawo! Masz już 90% punktów!',
+        'Napisz do nas: pomoc@klub.pl (odpowiemy).',
+        'Działanie: 10 + 5 = 15; sprawdź to!',
+        'Hasztag dnia: #bezpieczna-siec!',
+        'Książka "O psie, który jeździł koleją" (polecam!).',
+        'Czy 100% uczniów oddało pracę?',
+        'Wpisz kod: #4b-start (bez spacji).',
+        'Uwaga! Błąd w adresie: test@zly-adres.',
+        'Równanie: 4 * 6 = 24; wynik jest dobry!',
+        'Koledzy: Tomek & Antek (klasa 4c).',
+        'Święto: 2026-11-25; godzina 9:00.',
+        'Czy zdążymy przed 12:30?',
+        'Hasło "słońce & chmury" – spróbuj wpisać!',
+        'Postęp: 75% + 25% = 100%!',
+        'Adres: uczen4@szkola.pl (nowy).',
+        'Zadanie: wpisz znak "#" oraz "@".',
+        'Uwaga! Cena wzrosła o 10% (z 20$ na 22$).',
+        'Wybierz opcję: "Tak" lub "Nie"?',
+        'Notatka: 2 + 2 = 4; bardzo proste!',
+        'Zespół "Orły" ma już 100% głosów!',
+        'Pytanie: czy plik 2026-11-25/raport jest gotowy?',
+        'Świetnie! Ukończyłeś wyzwanie (100% skupienia)!'
+      ]
+    };
+
+    // Układ polskiej klawiatury programisty bez bloku numerycznego
+    const KEYBOARD_ROWS = [
+      [
+        { id: 'Backquote', main: '`', top: '~' },
+        { id: 'Digit1', main: '1', top: '!' },
+        { id: 'Digit2', main: '2', top: '@' },
+        { id: 'Digit3', main: '3', top: '#' },
+        { id: 'Digit4', main: '4', top: '$' },
+        { id: 'Digit5', main: '5', top: '%' },
+        { id: 'Digit6', main: '6', top: '^' },
+        { id: 'Digit7', main: '7', top: '&' },
+        { id: 'Digit8', main: '8', top: '*' },
+        { id: 'Digit9', main: '9', top: '(' },
+        { id: 'Digit0', main: '0', top: ')' },
+        { id: 'Minus', main: '-', top: '_' },
+        { id: 'Equal', main: '=', top: '+' },
+        { id: 'Backspace', main: '⌫', wide: 'wide-18' }
+      ],
+      [
+        { id: 'Tab', main: 'Tab', wide: 'wide-15' },
+        { id: 'KeyQ', main: 'Q' },
+        { id: 'KeyW', main: 'W' },
+        { id: 'KeyE', main: 'E', alt: 'ę' },
+        { id: 'KeyR', main: 'R' },
+        { id: 'KeyT', main: 'T' },
+        { id: 'KeyY', main: 'Y' },
+        { id: 'KeyU', main: 'U' },
+        { id: 'KeyI', main: 'I' },
+        { id: 'KeyO', main: 'O', alt: 'ó' },
+        { id: 'KeyP', main: 'P' },
+        { id: 'BracketLeft', main: '[', top: '{' },
+        { id: 'BracketRight', main: ']', top: '}' },
+        { id: 'Backslash', main: '\', top: '|', wide: 'wide-15' }
+      ],
+      [
+        { id: 'CapsLock', main: 'Caps', wide: 'wide-18' },
+        { id: 'KeyA', main: 'A', alt: 'ą' },
+        { id: 'KeyS', main: 'S', alt: 'ś' },
+        { id: 'KeyD', main: 'D' },
+        { id: 'KeyF', main: 'F' },
+        { id: 'KeyG', main: 'G' },
+        { id: 'KeyH', main: 'H' },
+        { id: 'KeyJ', main: 'J' },
+        { id: 'KeyK', main: 'K' },
+        { id: 'KeyL', main: 'L', alt: 'ł' },
+        { id: 'Semicolon', main: ';', top: ':' },
+        { id: 'Quote', main: "'", top: '"' },
+        { id: 'Enter', main: 'Enter ↵', wide: 'wide-20' }
+      ],
+      [
+        { id: 'ShiftLeft', main: '⇧ Shift', wide: 'wide-25' },
+        { id: 'KeyZ', main: 'Z', alt: 'ż' },
+        { id: 'KeyX', main: 'X', alt: 'ź' },
+        { id: 'KeyC', main: 'C', alt: 'ć' },
+        { id: 'KeyV', main: 'V' },
+        { id: 'KeyB', main: 'B' },
+        { id: 'KeyN', main: 'N', alt: 'ń' },
+        { id: 'KeyM', main: 'M' },
+        { id: 'Comma', main: ',', top: '<' },
+        { id: 'Period', main: '.', top: '>' },
+        { id: 'Slash', main: '/', top: '?' },
+        { id: 'ShiftRight', main: '⇧ Shift', wide: 'wide-25' }
+      ],
+      [
+        { id: 'ControlLeft', main: 'Ctrl', wide: 'wide-15' },
+        { id: 'MetaLeft', main: 'Win', wide: 'wide-15' },
+        { id: 'AltLeft', main: 'Alt', wide: 'wide-15' },
+        { id: 'Space', main: 'Spacja', wide: 'space' },
+        { id: 'AltRight', main: 'Prawy Alt', wide: 'wide-18' },
+        { id: 'ControlRight', main: 'Ctrl', wide: 'wide-15' }
+      ]
+    ];
+
+    const CHAR_HINTS = {
+      '.': { key: 'Period', mod: null, desc: 'Naciśnij klawisz kropki (.) na prawo od litery M (bez Shift).' },
+      ',': { key: 'Comma', mod: null, desc: 'Naciśnij klawisz przecinka (,) na prawo od litery M (bez Shift).' },
+      '-': { key: 'Minus', mod: null, desc: 'Naciśnij klawisz myślnika (-) w górnym rzędzie obok zera (bez Shift).' },
+      '–': { key: 'Minus', mod: null, desc: 'Wpisz zwykły myślnik (-) z górnego rzędu obok zera (bez Shift).' },
+      '_': { key: 'Minus', mod: 'Shift', desc: 'Przytrzymaj klawisz Shift i naciśnij klawisz myślnika (-) obok zera.' },
+      '/': { key: 'Slash', mod: null, desc: 'Naciśnij klawisz ukośnika (/) na lewo od prawego klawisza Shift (bez Shift).' },
+      '?': { key: 'Slash', mod: 'Shift', desc: 'Przytrzymaj klawisz Shift i naciśnij klawisz ukośnika (/) obok prawego Shift.' },
+      '!': { key: 'Digit1', mod: 'Shift', desc: 'Przytrzymaj klawisz Shift i naciśnij cyfrę 1 w górnym rzędzie.' },
+      '@': { key: 'Digit2', mod: 'Shift', desc: 'Przytrzymaj klawisz Shift i naciśnij cyfrę 2 w górnym rzędzie.' },
+      '#': { key: 'Digit3', mod: 'Shift', desc: 'Przytrzymaj klawisz Shift i naciśnij cyfrę 3 w górnym rzędzie.' },
+      '$': { key: 'Digit4', mod: 'Shift', desc: 'Przytrzymaj klawisz Shift i naciśnij cyfrę 4 w górnym rzędzie.' },
+      '%': { key: 'Digit5', mod: 'Shift', desc: 'Przytrzymaj klawisz Shift i naciśnij cyfrę 5 w górnym rzędzie.' },
+      '^': { key: 'Digit6', mod: 'Shift', desc: 'Przytrzymaj klawisz Shift i naciśnij cyfrę 6 w górnym rzędzie.' },
+      '&': { key: 'Digit7', mod: 'Shift', desc: 'Przytrzymaj klawisz Shift i naciśnij cyfrę 7 w górnym rzędzie.' },
+      '*': { key: 'Digit8', mod: 'Shift', desc: 'Przytrzymaj klawisz Shift i naciśnij cyfrę 8 w górnym rzędzie.' },
+      '(': { key: 'Digit9', mod: 'Shift', desc: 'Przytrzymaj klawisz Shift i naciśnij cyfrę 9 w górnym rzędzie.' },
+      ')': { key: 'Digit0', mod: 'Shift', desc: 'Przytrzymaj klawisz Shift i naciśnij cyfrę 0 w górnym rzędzie.' },
+      '=': { key: 'Equal', mod: null, desc: 'Naciśnij klawisz równości (=) w górnym rzędzie na lewo od Backspace (bez Shift).' },
+      '+': { key: 'Equal', mod: 'Shift', desc: 'Przytrzymaj klawisz Shift i naciśnij klawisz równości (=) na lewo od Backspace.' },
+      ';': { key: 'Semicolon', mod: null, desc: 'Naciśnij klawisz średnika (;) na prawo od litery L (bez Shift).' },
+      ':': { key: 'Semicolon', mod: 'Shift', desc: 'Przytrzymaj klawisz Shift i naciśnij klawisz średnika (;) na prawo od litery L.' },
+      "'": { key: 'Quote', mod: null, desc: 'Naciśnij klawisz apostrofu (') na prawo od średnika (bez Shift).' },
+      '"': { key: 'Quote', mod: 'Shift', desc: 'Przytrzymaj klawisz Shift i naciśnij klawisz cudzysłowu (") na prawo od średnika.' },
+      ' ': { key: 'Space', mod: null, desc: 'Brakuje spacji lub wstawiono dodatkową spację — użyj długiego klawisza Spacja na dole.' },
+      'ą': { key: 'KeyA', mod: 'AltRight', desc: 'Przytrzymaj Prawy Alt i naciśnij literę A.' },
+      'ć': { key: 'KeyC', mod: 'AltRight', desc: 'Przytrzymaj Prawy Alt i naciśnij literę C.' },
+      'ę': { key: 'KeyE', mod: 'AltRight', desc: 'Przytrzymaj Prawy Alt i naciśnij literę E.' },
+      'ł': { key: 'KeyL', mod: 'AltRight', desc: 'Przytrzymaj Prawy Alt i naciśnij literę L.' },
+      'ń': { key: 'KeyN', mod: 'AltRight', desc: 'Przytrzymaj Prawy Alt i naciśnij literę N.' },
+      'ó': { key: 'KeyO', mod: 'AltRight', desc: 'Przytrzymaj Prawy Alt i naciśnij literę O.' },
+      'ś': { key: 'KeyS', mod: 'AltRight', desc: 'Przytrzymaj Prawy Alt i naciśnij literę S.' },
+      'ź': { key: 'KeyX', mod: 'AltRight', desc: 'Przytrzymaj Prawy Alt i naciśnij literę X.' },
+      'ż': { key: 'KeyZ', mod: 'AltRight', desc: 'Przytrzymaj Prawy Alt i naciśnij literę Z.' },
+      'Ą': { key: 'KeyA', mod: 'ShiftAlt', desc: 'Przytrzymaj jednocześnie Shift + Prawy Alt i naciśnij literę A.' },
+      'Ć': { key: 'KeyC', mod: 'ShiftAlt', desc: 'Przytrzymaj jednocześnie Shift + Prawy Alt i naciśnij literę C.' },
+      'Ę': { key: 'KeyE', mod: 'ShiftAlt', desc: 'Przytrzymaj jednocześnie Shift + Prawy Alt i naciśnij literę E.' },
+      'Ł': { key: 'KeyL', mod: 'ShiftAlt', desc: 'Przytrzymaj jednocześnie Shift + Prawy Alt i naciśnij literę L.' },
+      'Ń': { key: 'KeyN', mod: 'ShiftAlt', desc: 'Przytrzymaj jednocześnie Shift + Prawy Alt i naciśnij literę N.' },
+      'Ó': { key: 'KeyO', mod: 'ShiftAlt', desc: 'Przytrzymaj jednocześnie Shift + Prawy Alt i naciśnij literę O.' },
+      'Ś': { key: 'KeyS', mod: 'ShiftAlt', desc: 'Przytrzymaj jednocześnie Shift + Prawy Alt i naciśnij literę S.' },
+      'Ź': { key: 'KeyX', mod: 'ShiftAlt', desc: 'Przytrzymaj jednocześnie Shift + Prawy Alt i naciśnij literę X.' },
+      'Ż': { key: 'KeyZ', mod: 'ShiftAlt', desc: 'Przytrzymaj jednocześnie Shift + Prawy Alt i naciśnij literę Z.' }
+    };
+
+    function getHintForChar(ch) {
+      if (CHAR_HINTS[ch]) return CHAR_HINTS[ch];
+      if (/^[0-9]$/.test(ch)) {
+        return {
+          key: 'Digit' + ch,
+          mod: null,
+          desc: `Naciśnij cyfrę "${ch}" w górnym rzędzie klawiatury (bez Shift).`
+        };
+      }
+      if (/^[a-z]$/.test(ch)) {
+        return {
+          key: 'Key' + ch.toUpperCase(),
+          mod: null,
+          desc: `Naciśnij małą literę "${ch}" (bez klawisza Shift).`
+        };
+      }
+      if (/^[A-Z]$/.test(ch)) {
+        return {
+          key: 'Key' + ch,
+          mod: 'Shift',
+          desc: `Przytrzymaj klawisz Shift i naciśnij literę "${ch}", aby uzyskać wielką literę.`
+        };
+      }
+      return {
+        key: null,
+        mod: null,
+        desc: `Sprawdź uważnie znak "${ch}" i spróbuj ponownie.`
+      };
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function buildRoundTasks() {
+      // Po 5 losowych wyrażeń z każdego z 4 zbiorów = 20 zadań
+      const picked = [
+        ...shuffle(SETS.set1).slice(0, 5),
+        ...shuffle(SETS.set2).slice(0, 5),
+        ...shuffle(SETS.set3).slice(0, 5),
+        ...shuffle(SETS.set4).slice(0, 5)
+      ];
+      return shuffle(picked);
+    }
+
+    // Stan gry
+    const MAX_LIVES = 5;
+    let tasks = [];
+    let currentIndex = 0;
+    let lives = MAX_LIVES;
+    let hadErrorOnCurrent = false;
+    let firstTryCount = 0;
+    let totalAttempts = 0;
+    let completedCount = 0;
+    let mistakeChars = {};
+    let failedTasks = new Set();
+
+    const targetDisplay = document.getElementById('targetDisplay');
+    const userInput = document.getElementById('userInput');
+    const checkBtn = document.getElementById('checkBtn');
+    const feedbackBox = document.getElementById('feedbackBox');
+    const keyboardWrapper = document.getElementById('keyboardWrapper');
+    const keyboardEl = document.getElementById('keyboard');
+    const progressLabel = document.getElementById('progressLabel');
+    const progressBar = document.getElementById('progressBar');
+    const livesDisplay = document.getElementById('livesDisplay');
+    const gameArea = document.getElementById('gameArea');
+    const summaryBox = document.getElementById('summaryBox');
+
+    function renderKeyboard() {
+      keyboardEl.innerHTML = '';
+      KEYBOARD_ROWS.forEach(row => {
+        const rowEl = document.createElement('div');
+        rowEl.className = 'kb-row';
+        row.forEach(k => {
+          const keyEl = document.createElement('div');
+          keyEl.className = 'key' + (k.wide ? ' ' + k.wide : '');
+          keyEl.dataset.keyId = k.id;
+
+          if (k.top) {
+            const topSpan = document.createElement('span');
+            topSpan.className = 'top-char';
+            topSpan.textContent = k.top;
+            keyEl.appendChild(topSpan);
+          }
+
+          const mainSpan = document.createElement('span');
+          mainSpan.className = 'main-char';
+          mainSpan.textContent = k.main;
+          keyEl.appendChild(mainSpan);
+
+          if (k.alt) {
+            const altSpan = document.createElement('span');
+            altSpan.className = 'alt-char';
+            altSpan.textContent = k.alt;
+            keyEl.appendChild(altSpan);
+          }
+
+          rowEl.appendChild(keyEl);
+        });
+        keyboardEl.appendChild(rowEl);
+      });
+    }
+
+    function clearHighlights() {
+      document.querySelectorAll('.key').forEach(el => {
+        el.classList.remove('highlight-target', 'highlight-mod');
+      });
+    }
+
+    function highlightKeys(hint) {
+      clearHighlights();
+      if (!hint) return;
+      if (hint.key) {
+        const targetKey = document.querySelector(`.key[data-key-id="${hint.key}"]`);
+        if (targetKey) targetKey.classList.add('highlight-target');
+      }
+      if (hint.mod === 'Shift' || hint.mod === 'ShiftAlt') {
+        document.querySelectorAll('.key[data-key-id="ShiftLeft"], .key[data-key-id="ShiftRight"]')
+          .forEach(el => el.classList.add('highlight-mod'));
+      }
+      if (hint.mod === 'AltRight' || hint.mod === 'ShiftAlt') {
+        const altKey = document.querySelector('.key[data-key-id="AltRight"]');
+        if (altKey) altKey.classList.add('highlight-mod');
+      }
+    }
+
+    function updateHeader() {
+      progressLabel.textContent = `Zadanie: ${Math.min(currentIndex + 1, tasks.length)} / ${tasks.length}`;
+      const pct = (completedCount / tasks.length) * 100;
+      progressBar.style.width = `${pct}%`;
+
+      const hearts = '❤️'.repeat(Math.max(0, lives)) + '🤍'.repeat(Math.max(0, MAX_LIVES - lives));
+      livesDisplay.textContent = hearts;
+    }
+
+    function renderTarget(errorIndex = -1) {
+      const target = tasks[currentIndex];
+      targetDisplay.innerHTML = '';
+      for (let i = 0; i < target.length; i++) {
+        const span = document.createElement('span');
+        span.textContent = target[i];
+        if (errorIndex !== -1) {
+          if (i < errorIndex) span.className = 'char-ok';
+          if (i === errorIndex) span.className = 'char-err';
+        }
+        targetDisplay.appendChild(span);
+      }
+    }
+
+    function startRound(customTasks = null) {
+      tasks = customTasks && customTasks.length > 0 ? customTasks : buildRoundTasks();
+      currentIndex = 0;
+      lives = MAX_LIVES;
+      hadErrorOnCurrent = false;
+      firstTryCount = 0;
+      totalAttempts = 0;
+      completedCount = 0;
+      mistakeChars = {};
+      failedTasks = new Set();
+
+      summaryBox.classList.remove('visible');
+      gameArea.style.display = 'block';
+      loadCurrentTask();
+    }
+
+    function loadCurrentTask() {
+      hadErrorOnCurrent = false;
+      userInput.value = '';
+      userInput.classList.remove('input-error');
+      feedbackBox.className = 'feedback';
+      feedbackBox.innerHTML = '';
+      keyboardWrapper.classList.remove('visible');
+      clearHighlights();
+
+      renderTarget();
+      updateHeader();
+      userInput.focus();
+    }
+
+    function normalizeDashes(str) {
+      // Akceptuje zarówno półpauzę (–), jak i zwykły myślnik z klawiatury (-)
+      return str.replace(/–/g, '-');
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function checkAnswer() {
+      const target = tasks[currentIndex];
+      const typed = userInput.value;
+
+      if (!typed && target.length > 0) {
+        userInput.focus();
+        return;
+      }
+
+      totalAttempts++;
+
+      const normTarget = normalizeDashes(target);
+      const normTyped = normalizeDashes(typed);
+
+      if (normTyped === normTarget) {
+        completedCount++;
+        if (!hadErrorOnCurrent) {
+          firstTryCount++;
+        }
+        userInput.classList.remove('input-error');
+        keyboardWrapper.classList.remove('visible');
+        clearHighlights();
+
+        feedbackBox.className = 'feedback ok';
+        feedbackBox.textContent = '✅ Brawo! Poprawna odpowiedź. Przechodzimy dalej...';
+        updateHeader();
+
+        setTimeout(() => {
+          currentIndex++;
+          if (currentIndex >= tasks.length) {
+            finishRound();
+          } else {
+            loadCurrentTask();
+          }
+        }, 650);
+        return;
+      }
+
+      // Błędna odpowiedź — znajdź pierwszy niezgodny znak
+      hadErrorOnCurrent = true;
+      failedTasks.add(target);
+      lives--;
+      updateHeader();
+
+      let errIdx = 0;
+      const minLen = Math.min(normTarget.length, normTyped.length);
+      while (errIdx < minLen && normTarget[errIdx] === normTyped[errIdx]) {
+        errIdx++;
+      }
+
+      const expectedChar = errIdx < target.length ? target[errIdx] : '(koniec tekstu — wpisano za dużo znaków)';
+      const actualChar = errIdx < typed.length ? typed[errIdx] : '(brak znaku)';
+
+      if (errIdx < target.length) {
+        const keyChar = target[errIdx];
+        mistakeChars[keyChar] = (mistakeChars[keyChar] || 0) + 1;
+      }
+
+      renderTarget(errIdx < target.length ? errIdx : target.length - 1);
+      userInput.classList.add('input-error');
+
+      let hintHtml = '';
+      if (errIdx < target.length) {
+        const ch = target[errIdx];
+        const hint = getHintForChar(ch);
+        const displayExpected = ch === ' ' ? 'SPACJA' : escapeHtml(ch);
+        const displayActual = errIdx < typed.length
+          ? (typed[errIdx] === ' ' ? 'SPACJA' : escapeHtml(typed[errIdx]))
+          : 'brak znaku';
+
+        hintHtml = `
+          <div>❌ <strong>Nie całkiem poprawnie.</strong> Zatrzymaliśmy się na pozycji <strong>${errIdx + 1}</strong>.</div>
+          <div class="hint-box">
+            Oczekiwany znak: <strong>"${displayExpected}"</strong> (wpisano: <em>"${displayActual}"</em>)<br/>
+            💡 <strong>Instrukcja:</strong> ${escapeHtml(hint.desc)}
+          </div>
+        `;
+
+        keyboardWrapper.classList.add('visible');
+        highlightKeys(hint);
+      } else {
+        hintHtml = `
+          <div>❌ <strong>Wpisano za dużo znaków na końcu!</strong></div>
+          <div class="hint-box">
+            💡 <strong>Instrukcja:</strong> Usuń nadmiarowe znaki z końca za pomocą klawisza <strong>Backspace (⌫)</strong> i naciśnij <strong>Enter</strong>.
+          </div>
+        `;
+        keyboardWrapper.classList.add('visible');
+        highlightKeys({ key: 'Backspace', mod: null });
+      }
+
+      feedbackBox.className = 'feedback err';
+      feedbackBox.innerHTML = hintHtml;
+
+      if (lives <= 0) {
+        setTimeout(() => {
+          finishRound(true);
+        }, 1400);
+      } else {
+        userInput.focus();
+      }
+    }
+
+    function finishRound(outOfLives = false) {
+      gameArea.style.display = 'none';
+      summaryBox.classList.add('visible');
+      progressBar.style.width = `${(completedCount / tasks.length) * 100}%`;
+
+      const titleEl = document.getElementById('summaryTitle');
+      const subEl = document.getElementById('summarySubtitle');
+
+      if (outOfLives) {
+        titleEl.textContent = 'Koniec szans w tej rundzie!';
+        subEl.textContent = 'Nie przejmuj się — sprawdź podpowiedzi i spróbuj ponownie.';
+      } else {
+        titleEl.textContent = '🎉 Gratulacje! Runda ukończona!';
+        subEl.textContent = 'Świetna robota na polskiej klawiaturze!';
+      }
+
+      document.getElementById('statCompleted').textContent = `${completedCount} / ${tasks.length}`;
+      document.getElementById('statFirstTry').textContent = `${firstTryCount}`;
+      const acc = totalAttempts > 0 ? Math.round((completedCount / totalAttempts) * 100) : 100;
+      document.getElementById('statAccuracy').textContent = `${acc}%`;
+
+      const mistakesSummary = document.getElementById('mistakesSummary');
+      const mistakeCharsContainer = document.getElementById('mistakeCharsContainer');
+      const entries = Object.entries(mistakeChars).sort((a, b) => b[1] - a[1]);
+
+      if (entries.length > 0) {
+        mistakesSummary.style.display = 'block';
+        mistakeCharsContainer.innerHTML = entries
+          .map(([ch, count]) => {
+            const label = ch === ' ' ? 'Spacja' : escapeHtml(ch);
+            return `<span class="char-pill">${label} (${count}×)</span>`;
+          })
+          .join(' ');
+      } else {
+        mistakesSummary.style.display = 'none';
+      }
+
+      const practiceBtn = document.getElementById('practiceMistakesBtn');
+      if (failedTasks.size > 0) {
+        practiceBtn.style.display = 'inline-block';
+      } else {
+        practiceBtn.style.display = 'none';
+      }
+    }
+
+    checkBtn.addEventListener('click', checkAnswer);
+    userInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        checkAnswer();
+      }
+    });
+
+    document.getElementById('newRoundBtn').addEventListener('click', () => startRound());
+    document.getElementById('practiceMistakesBtn').addEventListener('click', () => {
+      startRound(shuffle(Array.from(failedTasks)));
+    });
+
+    renderKeyboard();
+    startRound();
+  </script>
+</body>
+</html>
