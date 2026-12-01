@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mistrz Klawiatury (Interpunkcja i Znaki Specjalne)</title>
+  <title>Mistrz Klawiatury — Klasa 4 (Interpunkcja i Znaki Specjalne)</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⌨️</text></svg>" />
   <style>
     :root {
       --bg: #f1f5f9;
@@ -247,7 +248,6 @@
 
     .hint-box strong { color: #b91c1c; }
 
-    /* Klawiatura ekranowa */
     .keyboard-wrapper {
       display: none;
       margin-top: 16px;
@@ -407,7 +407,7 @@
   <div class="app">
     <header>
       <div>
-        <h1>⌨️ Mistrz Klawiatury</h1>
+        <h1>⌨️ Mistrz Klawiatury — Klasa 4</h1>
         <p>Trening interpunkcji i znaków specjalnych (20 zadań losowanych z 4 zbiorów)</p>
       </div>
       <div class="status-bar">
@@ -479,7 +479,6 @@
   </div>
 
   <script>
-    // 4 zbiory tekstów przygotowane przez nauczyciela
     const SETS = {
       set1: [
         'Lubię psy, koty i króliki.',
@@ -681,7 +680,6 @@
       ]
     };
 
-    // Układ polskiej klawiatury programisty bez bloku numerycznego
     const KEYBOARD_ROWS = [
       [
         { id: 'Backquote', main: '`', top: '~' },
@@ -713,7 +711,7 @@
         { id: 'KeyP', main: 'P' },
         { id: 'BracketLeft', main: '[', top: '{' },
         { id: 'BracketRight', main: ']', top: '}' },
-        { id: 'Backslash', main: '\', top: '|', wide: 'wide-15' }
+        { id: 'Backslash', main: '\\', top: '|', wide: 'wide-15' }
       ],
       [
         { id: 'CapsLock', main: 'Caps', wide: 'wide-18' },
@@ -776,7 +774,7 @@
       '+': { key: 'Equal', mod: 'Shift', desc: 'Przytrzymaj klawisz Shift i naciśnij klawisz równości (=) na lewo od Backspace.' },
       ';': { key: 'Semicolon', mod: null, desc: 'Naciśnij klawisz średnika (;) na prawo od litery L (bez Shift).' },
       ':': { key: 'Semicolon', mod: 'Shift', desc: 'Przytrzymaj klawisz Shift i naciśnij klawisz średnika (;) na prawo od litery L.' },
-      "'": { key: 'Quote', mod: null, desc: 'Naciśnij klawisz apostrofu (') na prawo od średnika (bez Shift).' },
+      "'": { key: 'Quote', mod: null, desc: "Naciśnij klawisz apostrofu (') na prawo od średnika (bez Shift)." },
       '"': { key: 'Quote', mod: 'Shift', desc: 'Przytrzymaj klawisz Shift i naciśnij klawisz cudzysłowu (") na prawo od średnika.' },
       ' ': { key: 'Space', mod: null, desc: 'Brakuje spacji lub wstawiono dodatkową spację — użyj długiego klawisza Spacja na dole.' },
       'ą': { key: 'KeyA', mod: 'AltRight', desc: 'Przytrzymaj Prawy Alt i naciśnij literę A.' },
@@ -839,7 +837,6 @@
     }
 
     function buildRoundTasks() {
-      // Po 5 losowych wyrażeń z każdego z 4 zbiorów = 20 zadań
       const picked = [
         ...shuffle(SETS.set1).slice(0, 5),
         ...shuffle(SETS.set2).slice(0, 5),
@@ -849,7 +846,6 @@
       return shuffle(picked);
     }
 
-    // Stan gry
     const MAX_LIVES = 5;
     let tasks = [];
     let currentIndex = 0;
@@ -985,7 +981,6 @@
     }
 
     function normalizeDashes(str) {
-      // Akceptuje zarówno półpauzę (–), jak i zwykły myślnik z klawiatury (-)
       return str.replace(/–/g, '-');
     }
 
@@ -1035,7 +1030,6 @@
         return;
       }
 
-      // Błędna odpowiedź — znajdź pierwszy niezgodny znak
       hadErrorOnCurrent = true;
       failedTasks.add(target);
       lives--;
@@ -1046,9 +1040,6 @@
       while (errIdx < minLen && normTarget[errIdx] === normTyped[errIdx]) {
         errIdx++;
       }
-
-      const expectedChar = errIdx < target.length ? target[errIdx] : '(koniec tekstu — wpisano za dużo znaków)';
-      const actualChar = errIdx < typed.length ? typed[errIdx] : '(brak znaku)';
 
       if (errIdx < target.length) {
         const keyChar = target[errIdx];
