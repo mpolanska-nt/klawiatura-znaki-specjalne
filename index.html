@@ -17,8 +17,6 @@
       --success-bg: #dcfce7;
       --error: #dc2626;
       --error-bg: #fee2e2;
-      --warn: #d97706;
-      --warn-bg: #fef3c7;
       --border: #cbd5e1;
       --key-bg: #f8fafc;
       --key-border: #94a3b8;
@@ -139,6 +137,8 @@
       border-radius: 12px;
       padding: 16px 20px;
       display: inline-block;
+      min-width: 220px;
+      min-height: 72px;
       max-width: 100%;
       word-break: break-word;
       user-select: none;
@@ -435,7 +435,7 @@
             spellcheck="false"
             placeholder="Wpisz tekst tutaj i naciśnij Enter..."
           />
-          <button class="btn-primary" id="checkBtn">Sprawdź (Enter)</button>
+          <button class="btn-primary" id="checkBtn" type="button">Sprawdź (Enter)</button>
         </div>
       </div>
 
@@ -472,8 +472,8 @@
       </div>
 
       <div style="margin-top: 22px; display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
-        <button class="btn-primary" id="newRoundBtn">Nowa runda (20 nowych losowych zadań)</button>
-        <button class="btn-secondary" id="practiceMistakesBtn" style="display:none;">Poćwicz trudne zadania</button>
+        <button class="btn-primary" id="newRoundBtn" type="button">Nowa runda (20 nowych losowych zadań)</button>
+        <button class="btn-secondary" id="practiceMistakesBtn" type="button" style="display:none;">Poćwicz trudne zadania</button>
       </div>
     </section>
   </div>
@@ -856,6 +856,7 @@
     let completedCount = 0;
     let mistakeChars = {};
     let failedTasks = new Set();
+    let isTransitioning = false;
 
     const targetDisplay = document.getElementById('targetDisplay');
     const userInput = document.getElementById('userInput');
@@ -960,6 +961,7 @@
       completedCount = 0;
       mistakeChars = {};
       failedTasks = new Set();
+      isTransitioning = false;
 
       summaryBox.classList.remove('visible');
       gameArea.style.display = 'block';
@@ -967,6 +969,7 @@
     }
 
     function loadCurrentTask() {
+      isTransitioning = false;
       hadErrorOnCurrent = false;
       userInput.value = '';
       userInput.classList.remove('input-error');
@@ -993,6 +996,8 @@
     }
 
     function checkAnswer() {
+      if (isTransitioning) return;
+
       const target = tasks[currentIndex];
       const typed = userInput.value;
 
@@ -1007,6 +1012,8 @@
       const normTyped = normalizeDashes(typed);
 
       if (normTyped === normTarget) {
+        isTransitioning = true;
+        userInput.value = '';
         completedCount++;
         if (!hadErrorOnCurrent) {
           firstTryCount++;
@@ -1022,6 +1029,7 @@
         setTimeout(() => {
           currentIndex++;
           if (currentIndex >= tasks.length) {
+            isTransitioning = false;
             finishRound();
           } else {
             loadCurrentTask();
@@ -1083,6 +1091,7 @@
       feedbackBox.innerHTML = hintHtml;
 
       if (lives <= 0) {
+        isTransitioning = true;
         setTimeout(() => {
           finishRound(true);
         }, 1400);
@@ -1092,6 +1101,7 @@
     }
 
     function finishRound(outOfLives = false) {
+      isTransitioning = false;
       gameArea.style.display = 'none';
       summaryBox.classList.add('visible');
       progressBar.style.width = `${(completedCount / tasks.length) * 100}%`;
@@ -1149,8 +1159,10 @@
       startRound(shuffle(Array.from(failedTasks)));
     });
 
-    renderKeyboard();
-    startRound();
+    window.addEventListener('DOMContentLoaded', () => {
+      renderKeyboard();
+      startRound();
+    });
   </script>
 </body>
 </html>
